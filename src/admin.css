@@ -315,3 +315,5 @@ main{padding:16px}
 .cta.danger{background:linear-gradient(120deg,#d1355a,#e2506a)}
 
 .siteForm label:not(.toggleSwitch){display:block;margin-bottom:10px}.siteForm textarea{display:block;resize:vertical;margin-top:4px}.siteForm label input:not([type=checkbox]){display:block;margin-top:4px}
+.aBannerPreview{display:block;width:100%;border-radius:10px;margin-bottom:8px}.siteForm .toggleSwitch{margin:12px 0}
+.aBannerActions{flex-wrap:wrap;gap:8px}

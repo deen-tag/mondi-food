@@ -222,6 +222,7 @@ export async function updateConfigurator(id, patch) {
 
 // Textes du site : on ne garde que les champs connus (voir src/site-content.js).
 const SITE_FIELDS = {
+  hero: ['enabled', 'image'],
   welcome: ['enabled'],
   delivery: ['delay'],
   about: ['kicker', 'title', 'lead', 'text1', 'text2', 'point1Title', 'point1Sub', 'point2Title', 'point2Sub', 'point3Title', 'point3Sub', 'hours', 'address'],

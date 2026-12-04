@@ -3,7 +3,7 @@ import './style.css';
 import { icon, stars } from './icons.js';
 import { isNightOpen, nextOpeningLabel } from './night-schedule.js';
 import { loadCatalog } from './menu-client.js';
-import { siteContent, contactInfo, esc } from './site-content.js';
+import { SITE_DEFAULTS, siteContent, contactInfo, esc } from './site-content.js';
 
 // Le catalogue (produits, catégories, configurateurs) n'est plus codé en dur ici :
 // il est chargé depuis /api/menu (source Firestore, éditable par le gérant dans
@@ -39,6 +39,7 @@ function CUSTOM_CONFIG(){
 const TYPE_META_OVERRIDES = {
  pizza:{heroImg:'/images/pizza-card.png',desc:'Pizzas artisanales cuites à la perfection avec des ingrédients frais et une pâte maison moelleuse et croustillante.',cook:'au four',cookSub:'haute température'},
  pannuezo:{heroImg:'/images/pannuezo-card.png',desc:'Découvrez nos Panozzo ultra fondants, généreusement garnis et préparés avec des ingrédients de qualité.',cook:'parfaite',cookSub:'Doré & croustillant'},
+ poulet:{heroImg:'/images/poulet-category.png'},
  boisson:{heroImg:'/images/boissons-category.png',desc:'Sodas, jus et eaux bien fraîches, prêts à accompagner ta commande.',cook:'fraîche',cookSub:'Servie glacée'},
  dessert:{heroImg:'/images/desserts-category.png',desc:'Tiramisus, cookies moelleux, pizzas sucrées et fondants gourmands pour finir en beauté.',cook:'gourmande',cookSub:'Fait maison'},
 };
@@ -175,9 +176,18 @@ function render(){
  if(routeChanged)scrollTo(0,0);
 }
 
+// Bannière de l'accueil, modifiable depuis l'admin. Une photo tout juste envoyée
+// n'existe sur le site qu'après le redéploiement : en attendant (ou si le fichier
+// a été supprimé), on retombe sur la bannière d'origine.
+function heroBanner(){
+ const h=siteContent(CATALOG).hero,def=SITE_DEFAULTS.hero.image;
+ if(!h.enabled)return '';
+ return `<img class="heroBanner" src="${esc(h.image||def)}" alt="Bannière Mondi Food" onerror="this.onerror=null;this.src='${def}'">`;
+}
+
 function home(){return `
 <section class="homeHero">
-<img class="heroBanner" src="/images/hero-100-livraison.jpg" alt="100% Livraison — Mondi Food">
+${heroBanner()}
 <div class="delivery">${icon('delivery')} Livraison rapide <em></em> ${delay()}</div>
 </section>
 ${siteContent(CATALOG).welcome.enabled?`<section class="welcome"><div><span>OFFRE DE BIENVENUE</span><h3>-10% SUR VOTRE 1ÈRE COMMANDE</h3><div class="promoCopyRow"><b>WELCOME10</b><button class="copyBtn" data-copy="WELCOME10">${icon('copy')} COPIER</button></div></div><strong>%</strong></section>`:''}

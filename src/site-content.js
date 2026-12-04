@@ -1,6 +1,9 @@
 // Textes du site modifiables depuis l'admin (Menu > Réglages), stockés dans
 // settings.site. Tout champ jamais enregistré reprend la valeur ci-dessous.
+export const OLD_BANNER = '/images/hero-100-livraison.jpg';
+
 export const SITE_DEFAULTS = {
+ hero: { enabled: true, image: '/images/hero-livraison-telephone.jpg' },
  welcome: { enabled: true },
  delivery: { delay: '30–45 min' },
  about: {

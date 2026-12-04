@@ -1,4 +1,4 @@
-import { siteContent, esc as escSite } from './site-content.js';
+import { OLD_BANNER, SITE_DEFAULTS, siteContent, esc as escSite } from './site-content.js';
 import './admin.css';
 import { icon } from './icons.js';
 import { toast, confirmModal } from './toast.js';
@@ -1045,7 +1045,22 @@ function siteSettingsView() {
     <div class="aRow"><button class="cta small" type="submit">ENREGISTRER</button><span class="aSavedTag"><span></span></span></div>
    </form>
   </div>`;
-  return box('Offre de bienvenue (accueil)', `
+  return box('Bannière (accueil)', `
+    <img class="aBannerPreview" src="${escSite(c.hero.image)}" alt="Aperçu de la bannière">
+    <input type="hidden" name="hero.image" value="${escSite(c.hero.image)}">
+    <small class="aFieldHint">Format conseillé : image horizontale, 2 fois plus large que haute (ex. 1200 × 600).</small>
+    <div class="aRow aBannerActions">
+     <button type="button" class="ghost small" data-banner-pick>Choisir une photo</button>
+     <button type="button" class="ghost small" data-banner-set="${SITE_DEFAULTS.hero.image}">Bannière avec numéro</button>
+     <button type="button" class="ghost small" data-banner-set="${OLD_BANNER}">Ancienne bannière</button>
+     <input type="file" accept="image/png,image/jpeg,image/webp" data-banner-input hidden>
+    </div>
+    <label class="toggleSwitch">
+     <input type="checkbox" name="hero.enabled" ${c.hero.enabled ? 'checked' : ''}>
+     <span class="toggleTrack"><span class="toggleThumb"></span></span>
+     <span class="toggleLabel">Afficher la bannière</span>
+    </label>`)
+  + box('Offre de bienvenue (accueil)', `
     <label class="toggleSwitch">
      <input type="checkbox" name="welcome.enabled" ${c.welcome.enabled ? 'checked' : ''}>
      <span class="toggleTrack"><span class="toggleThumb"></span></span>
@@ -1439,6 +1454,32 @@ function bind() {
     tag._t = setTimeout(() => tag.classList.remove('show'), 1800);
   }
 
+  const bannerInput = document.querySelector('[data-banner-input]');
+  const setBanner = (path, preview) => {
+    document.querySelector('[name="hero.image"]').value = path;
+    document.querySelector('.aBannerPreview').src = preview;
+  };
+  document.querySelector('[data-banner-pick]')?.addEventListener('click', () => bannerInput.click());
+  document.querySelectorAll('[data-banner-set]').forEach(b => b.addEventListener('click', () => {
+    setBanner(b.dataset.bannerSet, b.dataset.bannerSet);
+    toast('Appuie sur ENREGISTRER pour valider.', 'success');
+  }));
+  bannerInput?.addEventListener('change', async () => {
+    const file = bannerInput.files[0];
+    if (!file) return;
+    const button = document.querySelector('[data-banner-pick]');
+    button.disabled = true;
+    button.textContent = 'Envoi…';
+    try {
+      const path = await uploadImageFile(file);
+      // Aperçu depuis le fichier local : le site ne sert la photo qu'après redéploiement.
+      setBanner(path, URL.createObjectURL(file));
+      toast('Photo envoyée. Appuie sur ENREGISTRER.', 'success');
+    } catch (err) { toast(err.message || 'Erreur', 'error'); }
+    button.disabled = false;
+    button.textContent = 'Choisir une photo';
+    bannerInput.value = '';
+  });
   document.querySelectorAll('.siteForm').forEach(el => el.addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
