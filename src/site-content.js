@@ -3,7 +3,7 @@
 export const OLD_BANNER = '/images/hero-100-livraison.jpg';
 
 export const SITE_DEFAULTS = {
- hero: { enabled: true, image: '/images/hero-livraison-telephone.jpg' },
+ hero: { enabled: true, image: '/images/hero-livraison-0748.jpg' },
  welcome: { enabled: true },
  delivery: { delay: '30–45 min' },
  about: {
