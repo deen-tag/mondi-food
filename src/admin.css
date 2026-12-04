@@ -313,3 +313,5 @@ main{padding:16px}
 .aConfirmActions{display:flex;gap:8px;width:100%;margin-top:10px}
 .aConfirmActions button{flex:1;justify-content:center}
 .cta.danger{background:linear-gradient(120deg,#d1355a,#e2506a)}
+
+.siteForm label:not(.toggleSwitch){display:block;margin-bottom:10px}.siteForm textarea{display:block;resize:vertical;margin-top:4px}.siteForm label input:not([type=checkbox]){display:block;margin-top:4px}

@@ -3,6 +3,9 @@ import './night.css';
 import { icon } from './icons.js';
 import { isNightOpen, nextOpeningDate, nextOpeningLabel, minutesUntilClose } from './night-schedule.js';
 import { loadCatalog } from './menu-client.js';
+import { siteContent, contactInfo, esc } from './site-content.js';
+
+const delay = () => esc(siteContent(S.catalog).delivery.delay);
 
 const S = {route:'home',cat:null,cart:JSON.parse(localStorage.getItem('fd_cart')||'[]'),justAddedKey:null,catalog:null,loadError:false,contactOpen:false};
 const formatPrice = n => n.toFixed(2).replace('.',',')+' €';
@@ -29,13 +32,6 @@ function nightProducts(){
  return S.catalog.products.filter(p=>p.active!==false && productCategorySlugs(p).some(id=>slugs.has(id)));
 }
 
-// ⚠️ Mêmes coordonnées placeholder que CONTACT dans main.js — à remplacer par les vraies avant mise en prod.
-const CONTACT = {
- phone:'+33 7 48 54 52 95',
- phoneHref:'+33748545295',
- whatsapp:'33748545295',
- email:'contact@mondifood.fr',
-};
 
 // header — mêmes classes/dimensions que le site principal (logo 110px, icônes 28px)
 function header(){return `<header><button class="hamb" data-contact>${icon('phone')}</button><a class="logo" href="/"><img src="/images/night/logo.png" alt="Mondi Night"></a><a class="cartIcon" href="/index.html?view=cart&from=night">${icon('cart')}<b>${count()}</b></a></header>`}
@@ -73,7 +69,7 @@ function closingSoon(){
 }
 
 // perks — identique au bloc "3 avantages" du site principal
-function perks(){return `<section class="perks"><div><b>${icon('fire','',true)}</b><strong>Cuisson parfaite</strong><small>Doré & croustillant</small></div><div><b>${icon('check')}</b><strong>Ingrédients frais</strong><small>Sélectionnés avec soin</small></div><div><b>${icon('delivery')}</b><strong>Livraison rapide</strong><small>30–45 min</small></div></section>`}
+function perks(){return `<section class="perks"><div><b>${icon('fire','',true)}</b><strong>Cuisson parfaite</strong><small>Doré & croustillant</small></div><div><b>${icon('check')}</b><strong>Ingrédients frais</strong><small>Sélectionnés avec soin</small></div><div><b>${icon('delivery')}</b><strong>Livraison rapide</strong><small>${delay()}</small></div></section>`}
 
 // Image représentative d'une catégorie pour les blocs : celle choisie dans
 // l'admin en priorité, sinon la photo du premier produit qu'elle contient
@@ -160,9 +156,10 @@ function navBar(){return `<nav>
 // fiche contact — même markup/classes que la sheetWrap du site principal
 function contactSheet(){
  if(!S.contactOpen)return '';
+ const CONTACT=contactInfo(S.catalog);
  return `<div class="sheetWrap"><div class="sheetBackdrop" data-contact-close></div><div class="sheetPanel"><div class="sheetHandle"></div><button class="sheetClose" data-contact-close>${icon('close')}</button><h2>NOUS <span class="accent">CONTACTER</span></h2><p class="sheetSub">Une question ? Une envie ?<br>Commandez facilement <b>par téléphone</b> ou via WhatsApp !</p><div class="callBadge">${icon('phone')}<span>Un appel et c'est parti !</span></div><div class="contactLinks">
 <a class="contactRow" href="tel:${CONTACT.phoneHref}"><span class="contactIcon phoneIcon">${icon('phone')}</span><div class="contactInfo"><b>Téléphone</b><small>${CONTACT.phone}</small></div><span class="contactCta">${icon('phone')}Appeler</span></a>
-<a class="contactRow waRow" href="https://wa.me/${CONTACT.whatsapp}" target="_blank" rel="noopener"><span class="contactIcon waIcon">${icon('whatsapp')}</span><div class="contactInfo"><b>WhatsApp</b><small>${CONTACT.phone}</small></div><span class="contactCta wa">${icon('phone')}Appeler</span></a>
+<a class="contactRow waRow" href="https://wa.me/${CONTACT.whatsapp}" target="_blank" rel="noopener"><span class="contactIcon waIcon">${icon('whatsapp')}</span><div class="contactInfo"><b>WhatsApp</b><small>${CONTACT.whatsappLabel}</small></div><span class="contactCta wa">${icon('phone')}Appeler</span></a>
 </div><div class="contactFooter"><div>${icon('clock')}<span>Toujours à<br>vos côtés</span></div><div>${icon('fire')}<span>Commande<br>rapide</span></div></div></div></div>`;
 }
 

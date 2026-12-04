@@ -1,3 +1,4 @@
+import { siteContent, esc as escSite } from './site-content.js';
 import './admin.css';
 import { icon } from './icons.js';
 import { toast, confirmModal } from './toast.js';
@@ -1032,10 +1033,41 @@ function menuBuilderView() {
   </div>`).join('');
 }
 
+function siteSettingsView() {
+  const c = siteContent(AS.menu);
+  const field = (group, name, label, extra = '') => `<label>${label}<input name="${group}.${name}" maxlength="200" value="${escSite(c[group][name])}" ${extra}></label>`;
+  const area = (group, name, label, rows = 4, hint = '') => `<label>${label}<textarea name="${group}.${name}" rows="${rows}" maxlength="1000" placeholder="${hint}">${escSite(c[group][name])}</textarea></label>`;
+  const box = (title, body) => `
+  <div class="aBox">
+   <h3>${title}</h3>
+   <form class="settingsForm siteForm">
+    ${body}
+    <div class="aRow"><button class="cta small" type="submit">ENREGISTRER</button><span class="aSavedTag"><span></span></span></div>
+   </form>
+  </div>`;
+  return box('Offre de bienvenue (accueil)', `
+    <label class="toggleSwitch">
+     <input type="checkbox" name="welcome.enabled" ${c.welcome.enabled ? 'checked' : ''}>
+     <span class="toggleTrack"><span class="toggleThumb"></span></span>
+     <span class="toggleLabel">Afficher le bloc « -10% » sur l'accueil</span>
+    </label>`)
+  + box('Délai de livraison', field('delivery', 'delay', 'Délai affiché sur le site', 'required'))
+  + box('Page Infos',
+    field('about', 'kicker', 'Sur-titre') + field('about', 'title', 'Titre')
+    + area('about', 'lead', 'Introduction', 5) + area('about', 'text1', 'Paragraphe 1', 5) + area('about', 'text2', 'Paragraphe 2', 5)
+    + field('about', 'point1Title', 'Point fort 1 — titre') + field('about', 'point1Sub', 'Point fort 1 — texte')
+    + field('about', 'point2Title', 'Point fort 2 — titre') + field('about', 'point2Sub', 'Point fort 2 — texte')
+    + field('about', 'point3Title', 'Zone de livraison — titre') + field('about', 'point3Sub', 'Zone de livraison — texte (vide = « Livraison en » + délai)')
+    + area('about', 'hours', 'Horaires (vide = non affichés)', 4, 'Ex. Mardi au dimanche : 18h – 23h')
+    + area('about', 'address', 'Adresse (vide = non affichée)', 3))
+  + box('Nous contacter',
+    field('contact', 'phone', 'Téléphone', 'type="tel" required') + field('contact', 'whatsapp', 'WhatsApp', 'type="tel" required'));
+}
+
 function menuSettingsView() {
   const s = AS.menu.settings || {};
   const op = s.optionPrices || {};
-  return `
+  return `${siteSettingsView()}
   <div class="aBox">
    <h3>Livraison</h3>
    <form id="settingsFormDelivery" class="settingsForm">
@@ -1407,6 +1439,23 @@ function bind() {
     tag._t = setTimeout(() => tag.classList.remove('show'), 1800);
   }
 
+  document.querySelectorAll('.siteForm').forEach(el => el.addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const site = {};
+    form.querySelectorAll('[name]').forEach(input => {
+      const [group, name] = input.name.split('.');
+      (site[group] ||= {})[name] = input.type === 'checkbox' ? input.checked : input.value;
+    });
+    try {
+      await api('/api/menu', { method: 'POST', body: JSON.stringify({ resource: 'settings', action: 'update', site }) });
+      // Mise à jour locale sans redessiner : les textes en cours de saisie dans
+      // les autres blocs ne sont pas effacés.
+      const prev = AS.menu.settings.site || {};
+      AS.menu.settings.site = { ...prev, ...Object.fromEntries(Object.entries(site).map(([g, v]) => [g, { ...prev[g], ...v }])) };
+      flashSaved(form);
+    } catch (err) { toast(err.message || 'Erreur', 'error'); }
+  }));
   document.querySelector('#settingsFormDelivery')?.addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;

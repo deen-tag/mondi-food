@@ -220,15 +220,37 @@ export async function updateConfigurator(id, patch) {
 
 // ---- Réglages globaux (frais de livraison, seuil offert, options payantes) ----
 
+// Textes du site : on ne garde que les champs connus (voir src/site-content.js).
+const SITE_FIELDS = {
+  welcome: ['enabled'],
+  delivery: ['delay'],
+  about: ['kicker', 'title', 'lead', 'text1', 'text2', 'point1Title', 'point1Sub', 'point2Title', 'point2Sub', 'point3Title', 'point3Sub', 'hours', 'address'],
+  contact: ['phone', 'whatsapp'],
+};
+
+function cleanSite(site) {
+  const out = {};
+  for (const [group, fields] of Object.entries(SITE_FIELDS)) {
+    if (!site?.[group]) continue;
+    out[group] = {};
+    for (const f of fields) {
+      if (!(f in site[group])) continue;
+      out[group][f] = f === 'enabled' ? !!site[group][f] : String(site[group][f] ?? '').trim().slice(0, 1000);
+    }
+  }
+  return out;
+}
+
 export async function updateSettings(patch) {
   const db = getFirestore();
   const ref = db.collection(COLLECTIONS.settings).doc('global');
-  const allowed = ['optionPrices', 'deliveryFee', 'freeDeliveryThreshold', 'onlinePaymentEnabled'];
+  const allowed = ['optionPrices', 'deliveryFee', 'freeDeliveryThreshold', 'onlinePaymentEnabled', 'site'];
   const clean = {};
   for (const k of allowed) {
     if (!(k in patch)) continue;
     if (k === 'deliveryFee' || k === 'freeDeliveryThreshold') clean[k] = Math.max(0, Number(patch[k]) || 0);
     else if (k === 'onlinePaymentEnabled') clean[k] = !!patch[k];
+    else if (k === 'site') clean[k] = cleanSite(patch[k]);
     else clean[k] = patch[k];
   }
   await ref.set(clean, { merge: true });
